@@ -1,5 +1,9 @@
 package it.cnr.anac.transparency.scheduler;
 
+import org.springdoc.core.customizers.OpenApiCustomizer;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.info.BuildProperties;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
@@ -17,7 +21,6 @@ import io.swagger.v3.oas.annotations.security.SecuritySchemes;
 @OpenAPIDefinition(
     info = @Info(
         title = "Task Scheduler Service OpenAPI",
-        version = "0.3.3",
         description = "OpenAPI per task-scheduler-service")
     )
 @SecuritySchemes(value = {
@@ -31,5 +34,14 @@ public class OpenApiConfiguration {
 
   public static final String BEARER_AUTHENTICATION = "Bearer Authentication";
 
+  /**
+   * Imposta la versione della documentazione OpenAPI con quella del progetto, letta dal
+   * build-info generato dallo spring-boot-maven-plugin (META-INF/build-info.properties).
+   */
+  @Bean
+  OpenApiCustomizer versionOpenApiCustomizer(ObjectProvider<BuildProperties> buildProperties) {
+    return openApi -> buildProperties.ifAvailable(
+        build -> openApi.getInfo().setVersion(build.getVersion()));
+  }
 
 }
